@@ -176,8 +176,6 @@ public class Mgdp {
 						if (MGDPItems.IGNIS_FIREBALL != null) output.accept(MGDPItems.IGNIS_FIREBALL.get());
 						if (MGDPItems.IGNIS_JUMP != null) output.accept(MGDPItems.IGNIS_JUMP.get());
 						output.accept(MGDPItems.MIND_CONTROL.get());
-						output.accept(MGDPItems.CREATIVE_SLOT.get());
-						output.accept(MGDPItems.CREATIVE_SLOT_100.get());
 						output.accept(MGDPItems.BRUSH.get());
 						output.accept(MGDPItems.BOMB_DISPOSAL.get());
 						output.accept(MGDPItems.PROJECTILE_DODGE.get());

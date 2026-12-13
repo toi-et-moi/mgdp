@@ -95,8 +95,6 @@ public class MGDPItems {
 	public static final RegistryObject<SimpleUpgradeItem> MANA_OVERLOAD;
 	public static final RegistryObject<SimpleUpgradeItem> THE_PYRE_LORD;
 	public static final RegistryObject<SimpleUpgradeItem> THE_WITCH_KING;
-	public static final RegistryObject<SimpleUpgradeItem> CREATIVE_SLOT_100;
-	public static final RegistryObject<SimpleUpgradeItem> CREATIVE_SLOT;
 	public static final RegistryObject<Item> HARBINGER_BEAM;
 	public static final RegistryObject<Item> HARBINGER_MISSILE;
 	public static final RegistryObject<Item> IGNIS_ATTACK;
@@ -589,13 +587,6 @@ public class MGDPItems {
 				() -> new AddSlotTemplate(new Item.Properties(), MGDPModifiers.REFINE_MEROR_ADD::get))
 			: null;
 
-
-		CREATIVE_SLOT_100 = Mgdp.ITEMS.register("creative_slot_100",
-			() -> new SimpleUpgradeItem(new Item.Properties().stacksTo(64), MGDPModifiers.CREATIVE_SLOT_100::get, 1, false));
-
-		CREATIVE_SLOT = Mgdp.ITEMS.register("creative_slot",
-			() -> new SimpleUpgradeItem(new Item.Properties().stacksTo(64), MGDPModifiers.CREATIVE_SLOT::get, 1, false));
-
 		MIND_CONTROL = Mgdp.ITEMS.register("mind_control",
 			() -> new SimpleUpgradeItem(new Item.Properties().rarity(net.minecraft.world.item.Rarity.EPIC), () -> MGDPModifiers.MIND_CONTROL.get(), 1, false));
 
@@ -907,8 +898,6 @@ public class MGDPItems {
 				event.accept(ECHO_TRIO.get());
 				event.accept(MIND_CONTROL.get());
 				if (PHANTOM != null) event.accept(PHANTOM.get());
-				event.accept(CREATIVE_SLOT.get());
-				event.accept(CREATIVE_SLOT_100.get());
 				event.accept(BRUSH.get());
 				event.accept(BOMB_DISPOSAL.get());
 				event.accept(PROJECTILE_DODGE.get());

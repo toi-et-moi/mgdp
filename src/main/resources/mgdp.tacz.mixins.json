@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "priority": 999,
+  "package": "src.toi_et_moi.mgdp.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "mgdp.refmap.json",
+  "mixins": [
+    "TaczAmmoCheckMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

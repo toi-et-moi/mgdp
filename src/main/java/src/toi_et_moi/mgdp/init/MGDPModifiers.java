@@ -225,8 +225,6 @@ public static final RegistryEntry<CruelModifier> THE_CRUEL;
 	public static final RegistryEntry<ShrinkModifier> SHRINK;
 	public static final RegistryEntry<AddSlotModifier> CATACLYSMFARMER_ADD, DARK_ADD, PYRIUM_ADD, SCULKIUM_ADD;
 	public static final RegistryEntry<MGDPAddSlotModifier> MEROR_ADD, REFINE_MEROR_ADD;
-	public static final RegistryEntry<MGDPAddSlotModifier> CREATIVE_SLOT_100;
-	public static final RegistryEntry<MGDPAddSlotModifier> CREATIVE_SLOT;
 
 	static {
 		HARVEST_CROP = reg("harvest_crop", HarvestCropModifier::new,
@@ -608,14 +606,6 @@ public static final RegistryEntry<CruelModifier> THE_CRUEL;
 			REFINE_MEROR_ADD = reg("add_slot_refine_meror", () -> new src.toi_et_moi.mgdp.modifier.MGDPAddSlotModifier(1, 2),
 				"Refined Meror Expansion",
 				"Add 1 upgrade slot.");
-
-			CREATIVE_SLOT_100 = reg("creative_slot_100", () -> new src.toi_et_moi.mgdp.modifier.MGDPAddSlotModifier(999, 100),
-				"Creative +100 Slots",
-				"Add 100 upgrade slots. Creative only.");
-
-			CREATIVE_SLOT = reg("creative_slot", () -> new src.toi_et_moi.mgdp.modifier.MGDPAddSlotModifier(999, 1),
-				"Creative +1 Slot",
-				"Add 1 upgrade slot. Creative only.");
 
 			LIQUID_CLEAR = reg("liquid_clear", LiquidClearModifier::new,
 				"Liquid Clear",

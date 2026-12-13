@@ -183,14 +183,6 @@
       "required": false
     },
     {
-      "id": "mgdp:creative_slot",
-      "required": false
-    },
-    {
-      "id": "mgdp:creative_slot_100",
-      "required": false
-    },
-    {
       "id": "mgdp:harbinger_beam",
       "required": false
     },
