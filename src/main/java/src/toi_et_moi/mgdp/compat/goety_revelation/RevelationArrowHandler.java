@@ -19,6 +19,13 @@ import java.util.List;
 @Mod.EventBusSubscriber(modid = Mgdp.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class RevelationArrowHandler {
 
+    private static final String TAG_HAT = "mgdp_revelation_hat";
+    private static final String TAG_ROBE = "mgdp_revelation_robe";
+    private static final float ROBE_DAMAGE_MULTIPLIER = 1.5F;
+    private static final int ROBE_EFFECT_DURATION = 120;
+    private static final int ROBE_EFFECT_AMPLIFIER = 2;
+    private static final int ROBE_EFFECT_COUNT = 2;
+
     private static final List<ResourceLocation> NEGATIVE_EFFECTS = new ArrayList<>();
     private static boolean effectsLoaded = false;
 
@@ -96,10 +103,16 @@ public class RevelationArrowHandler {
         // Cancel vanilla arrow hit (uses IS_PROJECTILE damage type)
         event.setCanceled(true);
 
-        // Calculate final damage (bow's 2.5x + handler's 2x = 5x base)
-        double dmg = projectile instanceof AbstractArrow aa ? aa.getBaseDamage() * 2.0 : 0;
-        if (projectile.getPersistentData().getBoolean("mgdp_revelation_halo")) {
-            dmg *= 2.0;
+        var data = projectile.getPersistentData();
+        boolean hat = data.getBoolean(TAG_HAT);
+        boolean robe = data.getBoolean(TAG_ROBE);
+
+        // Velocity-scaled like a vanilla arrow hit, then the blessing multipliers.
+        double mult = 2.0 * (hat ? 2.0 : 1.0) * (robe ? ROBE_DAMAGE_MULTIPLIER : 1.0);
+        double dmg = 0;
+        if (projectile instanceof AbstractArrow aa) {
+            double speed = projectile.getDeltaMovement().length();
+            dmg = Math.ceil(speed * aa.getBaseDamage() * mult);
         }
 
         // Apply damage with golem as direct source (bypasses projectile immunity)
@@ -119,17 +132,32 @@ public class RevelationArrowHandler {
         // Random negative effect (always applies)
         loadEffects();
         if (!NEGATIVE_EFFECTS.isEmpty()) {
-            boolean halo = projectile.getPersistentData().getBoolean("mgdp_revelation_halo");
             var rng = living.level().random;
-            var chosen = NEGATIVE_EFFECTS.get(rng.nextInt(NEGATIVE_EFFECTS.size()));
-            var effect = ForgeRegistries.MOB_EFFECTS.getValue(chosen);
-            if (effect != null) {
-                if (halo) {
-                    living.addEffect(new MobEffectInstance(effect, 240, 4)); // 5级12秒
-                } else {
-                    living.addEffect(new MobEffectInstance(effect, 80, rng.nextInt(4))); // 1-4级4秒
+            int first = rng.nextInt(NEGATIVE_EFFECTS.size());
+            if (hat) {
+                applyEffect(living, first, 240, 4); // 5级12秒
+            } else {
+                applyEffect(living, first, 80, rng.nextInt(4)); // 1-4级4秒
+            }
+
+            // The robe adds two further debuffs, distinct from each other and from the base one.
+            if (robe) {
+                List<Integer> pool = new ArrayList<>();
+                for (int i = 0; i < NEGATIVE_EFFECTS.size(); i++) {
+                    if (i != first) pool.add(i);
+                }
+                for (int k = 0; k < ROBE_EFFECT_COUNT && !pool.isEmpty(); k++) {
+                    applyEffect(living, pool.remove(rng.nextInt(pool.size())),
+                            ROBE_EFFECT_DURATION, ROBE_EFFECT_AMPLIFIER);
                 }
             }
+        }
+    }
+
+    private static void applyEffect(LivingEntity target, int index, int duration, int amplifier) {
+        var effect = ForgeRegistries.MOB_EFFECTS.getValue(NEGATIVE_EFFECTS.get(index));
+        if (effect != null) {
+            target.addEffect(new MobEffectInstance(effect, duration, amplifier));
         }
     }
 }

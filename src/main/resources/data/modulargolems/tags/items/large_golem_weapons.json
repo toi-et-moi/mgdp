@@ -34,6 +34,10 @@
     {
       "id": "goety_revelation:ascension_halo",
       "required": false
+    },
+    {
+      "id": "goety_revelation:gungnir",
+      "required": false
     }
   ]
 }

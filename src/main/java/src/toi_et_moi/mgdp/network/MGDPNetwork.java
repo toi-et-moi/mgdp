@@ -34,6 +34,8 @@ public class MGDPNetwork {
                 ScavStatusPacket::encode, ScavStatusPacket::decode, ScavStatusPacket::handle);
         CHANNEL.registerMessage(id++, LunaClonePacket.class,
                 LunaClonePacket::encode, LunaClonePacket::decode, LunaClonePacket::handle);
+        CHANNEL.registerMessage(id++, FumoPatPacket.class,
+                FumoPatPacket::encode, FumoPatPacket::decode, FumoPatPacket::handle);
         return CHANNEL;
     }
 }

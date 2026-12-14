@@ -10,10 +10,12 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.registries.ForgeRegistries;
 import src.toi_et_moi.mgdp.compat.SMCBowBehavior;
 
 public class RevelationBowBehavior extends SimpleBowBehavior {
+
+    private static final ResourceLocation APOLLYON_HAT = new ResourceLocation("goety_revelation", "apollyon_hat");
+    private static final ResourceLocation APOLLYON_ROBE = new ResourceLocation("goety_revelation", "apollyon_robe");
 
     @Override
     public int getStandardPullTime(BowUseContext ctx, ItemStack stack) {
@@ -42,8 +44,9 @@ public class RevelationBowBehavior extends SimpleBowBehavior {
             var ctor = Class.forName("com.Polarice3.Goety.common.entities.projectiles.DeathArrow")
                     .getConstructor(net.minecraft.world.entity.EntityType.class, net.minecraft.world.level.Level.class);
 
-            // Check for Ascension Halo in curios
-            boolean hasHalo = hasAscensionHalo(user);
+            // Apollyon Hat is the head Curios item that empowers the Apocalypse Bow.
+            boolean hasHat = RevelationCurios.hasCurio(user, APOLLYON_HAT);
+            boolean hasRobe = RevelationCurios.hasCurio(user, APOLLYON_ROBE);
 
             // Resolve target + base aim once
             net.minecraft.world.entity.Mob mob = user instanceof net.minecraft.world.entity.Mob m ? m : null;
@@ -87,14 +90,19 @@ public class RevelationBowBehavior extends SimpleBowBehavior {
                 AbstractArrow arrow = (AbstractArrow) ctor.newInstance(type, level);
                 arrow.setPos(user.getX(), user.getEyeY() - 0.3, user.getZ());
                 arrow.setOwner(user);
+                // Despawn quickly once stuck (L2Library reads DespawnFactor on arrows).
+                arrow.getPersistentData().putInt("DespawnFactor", 20);
                 // 2.5x base damage
                 arrow.setBaseDamage(arrow.getBaseDamage() * 2.5);
                 // Apply Power enchantment
                 if (powerLv > 0) {
                     arrow.setBaseDamage(arrow.getBaseDamage() + powerLv * 0.5 + 0.5);
                 }
-                if (hasHalo) {
-                    arrow.getPersistentData().putBoolean("mgdp_revelation_halo", true);
+                if (hasHat) {
+                    arrow.getPersistentData().putBoolean("mgdp_revelation_hat", true);
+                }
+                if (hasRobe) {
+                    arrow.getPersistentData().putBoolean("mgdp_revelation_robe", true);
                 }
 
                 // Compute spread: i in [0, n) maps to a symmetric fan
@@ -129,33 +137,5 @@ public class RevelationBowBehavior extends SimpleBowBehavior {
             src.toi_et_moi.mgdp.Mgdp.LOGGER.warn("RevelationBow: death_arrow failed", e);
             return super.shootArrow(ctx, power, bowStack, hand);
         }
-    }
-
-    private boolean hasAscensionHalo(LivingEntity user) {
-        if (!net.minecraftforge.fml.ModList.get().isLoaded("curios")) return false;
-        if (!net.minecraftforge.fml.ModList.get().isLoaded("goety_revelation")) return false;
-        try {
-            var haloItem = ForgeRegistries.ITEMS.getValue(new ResourceLocation("goety_revelation", "ascension_halo"));
-            if (haloItem == null) return false;
-            var helper = Class.forName("top.theillusivec4.curios.api.CuriosApi")
-                    .getMethod("getCuriosHelper").invoke(null);
-            var opt = helper.getClass().getMethod("getCuriosHandler", LivingEntity.class)
-                    .invoke(helper, user);
-            var handler = opt.getClass().getMethod("orElse", Object.class).invoke(opt, (Object) null);
-            if (handler == null) return false;
-            var curios = (java.util.Map<String, Object>) handler.getClass()
-                    .getMethod("getCurios").invoke(handler);
-            for (var entry : curios.entrySet()) {
-                var stacksHandler = entry.getValue();
-                var stacks = stacksHandler.getClass().getMethod("getStacks").invoke(stacksHandler);
-                int slots = (int) stacks.getClass().getMethod("getSlots").invoke(stacks);
-                for (int s = 0; s < slots; s++) {
-                    var stack = (ItemStack) stacks.getClass()
-                            .getMethod("getStackInSlot", int.class).invoke(stacks, s);
-                    if (stack.is(haloItem)) return true;
-                }
-            }
-        } catch (Exception ignored) {}
-        return false;
     }
 }
