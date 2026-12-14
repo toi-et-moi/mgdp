@@ -31,6 +31,7 @@ QQ群号：1106155940
 - **Net Music（网络音乐机）**
 - **Golem Magicka（奥法魔像）**
 - **Curse of Pandora（潘多拉之咒）**
+- **Limitless Decoration:More Fumos and Plushies（永无止境：装饰）**
 
 ---
 推荐安装LMFT模组以防止tag崩溃时免费升级依旧占用升级槽的问题
